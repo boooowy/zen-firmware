@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_commit": "f2511ef8338c58282734680536da0f494c849c76",
+  "source_commit": "f292ed012f42f49b946f5fef3381fe596e6a72e8",
   "keyboard": "ZEN",
   "geometry": [
     {
@@ -1077,11 +1077,12 @@
           "action": "trans"
         },
         {
-          "tap": "▽",
+          "tap": "1",
           "hold": null,
-          "type": "trans",
-          "binding": "&trans",
-          "action": "trans"
+          "type": null,
+          "binding": "&mo 1",
+          "action": "mo",
+          "layer": 1
         },
         {
           "tap": "1",
