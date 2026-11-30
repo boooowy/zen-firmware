@@ -51,9 +51,9 @@
            = マウス操作中に押したいキーのホワイトリスト。
            レイヤー1の割り当てを変えたら必ずここも更新すること。
            position 0 (Tab) は意図的に含めず、Tabを送信しながらレイヤー1を解除する。
-           position 44 (左キーボード右下の lt 10/ESC) は hold-positions も参照 */
+           position 43 44 (左キーボード右下とその左隣) は hold-positions も参照 */
         excluded-positions = <
-            44                   /* レイヤー1キープキー (hold-positions) */
+            43 44                /* レイヤー1キープキー (hold-positions) */
             3  4                 /* E R  -> Gui+Shift+[ ] タブ切替 */
             7  8  9              /* U I O -> LCLK / mo 4 / RCLK */
             15 16 17             /* D F G -> mo 4 / MB1 / MB2 */
@@ -76,7 +76,8 @@
            キーマップ側のレイヤー1では同じ位置に &mo 1 を置き、離したときの解除を
            キーマップとこのプロセッサの両方で保証する。
            ここに載せる位置は excluded-positions にも残すこと */
-        hold-positions = <44>;  /* 左キーボード右下 (レイヤー0では lt 10/ESC) */
+        hold-positions = <43 44>;  /* 43: 左キーボード右下の左隣 (レイヤー0では lt 2/F13)
+                                      44: 左キーボード右下 (レイヤー0では mt LSHIFT/ESC) */
     };
 
     kscan0: kscan {
