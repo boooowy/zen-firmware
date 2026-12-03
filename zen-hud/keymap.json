@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_commit": "eee913ee3285b1ac6c127753c1ce00df689e3ec4",
+  "source_commit": "adce2f8616daaf5f5dfa6ed5d0e1171507d8c840",
   "keyboard": "ZEN",
   "geometry": [
     {
@@ -777,8 +777,8 @@
           "tap": "&ml_lock",
           "hold": null,
           "type": null,
-          "binding": "&ml_lock 0",
-          "action": "ml_lock"
+          "binding": "&ml_tab",
+          "action": "ml_tab"
         },
         {
           "tap": "▽",
