@@ -52,7 +52,8 @@
            レイヤー1の割り当てを変えたら必ずここも更新すること。
            position 0 (Tab) は意図的に含めず、Tabを送信しながらレイヤー1を解除する。
            ただしレイヤー1を固定 (keymap の &ml_lock 1) している間は、Tab を含めどのキーでも解除せず、
-           レイヤー1の Tab の位置にある &ml_lock 0 だけで解除する (このとき Tab は送らない)。
+           レイヤー1の Tab の位置 (&ml_tab) だけで解除する (このとき Tab は送らない)。
+           Cmd/Ctrl/Alt/Shift を押しながらの Tab は、解除せずに Tab を送る。
            position 8 44 (右キーボードの I、左キーボード右下) は hold-positions も参照 */
         excluded-positions = <
             44                   /* レイヤー1キープキー (hold-positions) */
