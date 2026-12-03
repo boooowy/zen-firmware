@@ -21,7 +21,8 @@ if(CONFIG_SHIELD_ZEN_LEFT OR CONFIG_SHIELD_ZEN_RIGHT)
   zephyr_library_sources_ifdef(CONFIG_ZEN_RUNTIME_MACRO src/zen_macro.c)
   zephyr_library_sources_ifdef(CONFIG_PMW3610_ALT drivers/pmw3610_alt/src/pmw3610.c)
   zephyr_library_sources_ifdef(CONFIG_IQS7211E drivers/iqs7211e/src/iqs7211e.c drivers/iqs7211e/src/iqs7211e_reg.c)
-  zephyr_library_sources_ifdef(CONFIG_ZMK_INPUT_PROCESSOR_DELAY_TEMP_LAYER src/input_processor_delay_temp_layer.c)
+  zephyr_library_sources_ifdef(CONFIG_ZMK_INPUT_PROCESSOR_DELAY_TEMP_LAYER src/input_processor_delay_temp_layer.c
+                                                                     src/behavior_delay_temp_layer_lock.c)
   zephyr_library_sources_ifdef(CONFIG_ZEN_TELEMETRY src/zen_telemetry.c)
   zephyr_library_sources_ifdef(CONFIG_ZEN_TELEMETRY_BLE src/zen_telemetry_ble.c src/zen_telemetry_hosts.c)
   # Only built by a target that selects the zen-lcd-status snippet. The LCD is

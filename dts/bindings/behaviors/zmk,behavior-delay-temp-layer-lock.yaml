@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+
+description: |
+  Locks (parameter 1) or unlocks (parameter 0) the auto-mouse layer of the
+  zmk,input-processor-delay-temp-layer processor. While locked, the layer stays
+  on until it is unlocked or turned off some other way.
+
+compatible: "zmk,behavior-delay-temp-layer-lock"
+
+include: one_param.yaml
+
+properties:
+  layer:
+    type: int
+    required: true
+    description: Layer index the processor turns on (its first parameter).

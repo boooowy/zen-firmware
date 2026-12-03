@@ -15,6 +15,22 @@
             bindings = <&mo>, <&kp>;
         };
 
+        // マウスレイヤー(1)の固定と解除。1 で固定、0 で解除する
+        ml_lock: ml_lock {
+            compatible = "zmk,behavior-delay-temp-layer-lock";
+            #binding-cells = <1>;
+            layer = <1>;
+        };
+
+        // 短く押すとマウスレイヤーを固定、長押しでレイヤー 4
+        ml_ht: ml_ht {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <200>;
+            bindings = <&mo>, <&ml_lock>;
+        };
+
         td_u7: tap_dance_u7 {
             compatible = "zmk,behavior-tap-dance";
             #binding-cells = <0>;
@@ -90,7 +106,7 @@
 
         layer_1 {
             bindings = <
-&kp TAB  &trans  &trans  &trans  &trans    &trans    &trans                &mkp LCLK  &mo 1     &mkp RCLK  &trans                 &trans
+&ml_lock 0  &trans  &trans  &trans  &trans    &trans    &trans                &mkp LCLK  &ml_ht 4 1  &mkp RCLK  &trans                 &trans
 &trans   &trans  &trans  &mo 4   &mkp MB1  &mkp MB2  &kp RG(LEFT_BRACKET)  &mkp MB1   &mkp MB3  &mkp MB2   &kp RG(RIGHT_BRACKET)  &trans
 &trans   &trans  &trans  &trans  &trans    &trans    &trans                &trans     &trans    &trans     &trans                 &trans  &trans  &trans
 &trans   &trans  &trans  &trans  &trans    &trans    &mo 1                 &trans     &trans    &trans     &trans                 &trans
