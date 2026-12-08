@@ -15,6 +15,32 @@
             bindings = <&mo>, <&kp>;
         };
 
+        // マウスレイヤー(1)の固定と解除。1 で固定、0 で解除する
+        ml_lock: ml_lock {
+            compatible = "zmk,behavior-delay-temp-layer-lock";
+            #binding-cells = <1>;
+            layer = <1>;
+        };
+
+        // 短く押すとマウスレイヤーを固定、長押しでレイヤー 4
+        ml_ht: ml_ht {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <200>;
+            bindings = <&mo>, <&ml_lock>;
+        };
+
+        // マウスレイヤー(1)の Tab の位置。Cmd/Ctrl/Alt/Shift を押しているときは Tab を送り
+        // (修飾キーはそのまま残す)、それ以外は固定を外す (Tab は送らない)
+        ml_tab: ml_tab {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&ml_lock 0>, <&kp TAB>;
+            mods = <(MOD_LGUI|MOD_RGUI|MOD_LCTL|MOD_RCTL|MOD_LALT|MOD_RALT|MOD_LSFT|MOD_RSFT)>;
+            keep-mods = <(MOD_LGUI|MOD_RGUI|MOD_LCTL|MOD_RCTL|MOD_LALT|MOD_RALT|MOD_LSFT|MOD_RSFT)>;
+        };
+
         td_u7: tap_dance_u7 {
             compatible = "zmk,behavior-tap-dance";
             #binding-cells = <0>;
@@ -90,7 +116,7 @@
 
         layer_1 {
             bindings = <
-&kp TAB  &trans  &trans  &trans  &trans    &trans    &trans                &mkp LCLK  &mo 1     &mkp RCLK  &trans                 &trans
+&ml_tab  &trans  &trans  &trans  &trans    &trans    &trans                &mkp LCLK  &ml_ht 4 1  &mkp RCLK  &trans                 &trans
 &trans   &trans  &trans  &mo 4   &mkp MB1  &mkp MB2  &kp RG(LEFT_BRACKET)  &mkp MB1   &mkp MB3  &mkp MB2   &kp RG(RIGHT_BRACKET)  &trans
 &trans   &trans  &trans  &trans  &trans    &trans    &trans                &trans     &trans    &trans     &trans                 &trans  &trans  &trans
 &trans   &trans  &trans  &trans  &trans    &trans    &mo 1                 &trans     &trans    &trans     &trans                 &trans

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_commit": "937adbcb282c25d145b9f60794d9a878a9c0bda0",
+  "source_commit": "adce2f8616daaf5f5dfa6ed5d0e1171507d8c840",
   "keyboard": "ZEN",
   "geometry": [
     {
@@ -774,11 +774,11 @@
       "display_name": null,
       "keys": [
         {
-          "tap": "TAB",
+          "tap": "&ml_lock",
           "hold": null,
           "type": null,
-          "binding": "&kp TAB",
-          "action": "kp"
+          "binding": "&ml_tab",
+          "action": "ml_tab"
         },
         {
           "tap": "▽",
@@ -830,12 +830,11 @@
           "action": "mkp"
         },
         {
-          "tap": "1",
-          "hold": null,
+          "tap": "&ml_lock 1",
+          "hold": "4",
           "type": null,
-          "binding": "&mo 1",
-          "action": "mo",
-          "layer": 1
+          "binding": "&ml_ht 4 1",
+          "action": "ml_ht"
         },
         {
           "tap": "&mkp RCLK",
@@ -1907,58 +1906,58 @@
           "action": "trans"
         },
         {
-          "tap": "▽",
-          "hold": null,
-          "type": "trans",
-          "binding": "&trans",
-          "action": "trans"
-        },
-        {
-          "tap": "▽",
-          "hold": null,
-          "type": "trans",
-          "binding": "&trans",
-          "action": "trans"
-        },
-        {
-          "tap": "▽",
-          "hold": null,
-          "type": "trans",
-          "binding": "&trans",
-          "action": "trans"
-        },
-        {
-          "tap": "▽",
-          "hold": null,
-          "type": "trans",
-          "binding": "&trans",
-          "action": "trans"
-        },
-        {
-          "tap": "▽",
-          "hold": null,
-          "type": "trans",
-          "binding": "&trans",
-          "action": "trans"
-        },
-        {
-          "tap": "▽",
-          "hold": null,
-          "type": "trans",
-          "binding": "&trans",
-          "action": "trans"
-        },
-        {
-          "tap": "▽",
-          "hold": null,
-          "type": "trans",
-          "binding": "&trans",
-          "action": "trans"
-        },
-        {
           "tap": "",
           "hold": null,
           "type": "held",
+          "binding": "&trans",
+          "action": "trans"
+        },
+        {
+          "tap": "▽",
+          "hold": null,
+          "type": "trans",
+          "binding": "&trans",
+          "action": "trans"
+        },
+        {
+          "tap": "▽",
+          "hold": null,
+          "type": "trans",
+          "binding": "&trans",
+          "action": "trans"
+        },
+        {
+          "tap": "▽",
+          "hold": null,
+          "type": "trans",
+          "binding": "&trans",
+          "action": "trans"
+        },
+        {
+          "tap": "▽",
+          "hold": null,
+          "type": "trans",
+          "binding": "&trans",
+          "action": "trans"
+        },
+        {
+          "tap": "▽",
+          "hold": null,
+          "type": "trans",
+          "binding": "&trans",
+          "action": "trans"
+        },
+        {
+          "tap": "▽",
+          "hold": null,
+          "type": "trans",
+          "binding": "&trans",
+          "action": "trans"
+        },
+        {
+          "tap": "▽",
+          "hold": null,
+          "type": "trans",
           "binding": "&trans",
           "action": "trans"
         },

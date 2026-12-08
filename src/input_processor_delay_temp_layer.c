@@ -23,6 +23,8 @@
 #include <zmk/events/keycode_state_changed.h>
 #include <zmk/events/layer_state_changed.h>
 
+#include "zen/delay_temp_layer.h"
+
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 /* Constants and Types */
@@ -50,6 +52,10 @@ struct delay_temp_layer_state {
     /* Number of hold-positions currently pressed. While non-zero the layer is
      * never deactivated by this processor. */
     uint8_t held_keys;
+    /* Set by zip_delay_temp_layer_set_lock(). While set, only an unlock (or the
+     * layer being turned off by something else) takes the layer down: no
+     * timeout, click release, hold-key release or other key press does. */
+    bool locked;
     int64_t last_tapped_timestamp;
     /* Current movement burst */
     int64_t burst_start_ms;
@@ -127,7 +133,9 @@ static void layer_action_work_cb(struct k_work *work) {
 
     while (k_msgq_get(&delay_temp_layer_action_msgq, &action, K_MSEC(10)) >= 0) {
         if (!action.activate) {
-            if (data->state.held_keys > 0) {
+            if (data->state.locked) {
+                LOG_DBG("Locked, keeping layer %d", action.layer);
+            } else if (data->state.held_keys > 0) {
                 LOG_DBG("Hold key pressed, keeping layer %d", action.layer);
             } else if (zmk_keymap_layer_active(action.layer)) {
                 update_layer_state(&data->state, false);
@@ -163,6 +171,9 @@ static int handle_layer_state_changed(const struct device *dev, const zmk_event_
     if (!zmk_keymap_layer_active(zmk_keymap_layer_index_to_id(data->state.toggle_layer))) {
         LOG_DBG("Deactivating layer that was activated by this processor");
         data->state.is_active = false;
+        /* Leaving the layer some other way (e.g. releasing a &mo 1) ends a lock
+         * too, so a lock never outlives the layer it was holding on. */
+        data->state.locked = false;
         k_work_cancel_delayable(&layer_disable_works[data->state.toggle_layer]);
     }
     ret = k_mutex_unlock(&data->lock);
@@ -209,7 +220,7 @@ static int handle_position_state_changed(const struct device *dev, const zmk_eve
             if (data->state.held_keys > 0) {
                 data->state.held_keys--;
             }
-            if (data->state.held_keys == 0 && data->state.is_active) {
+            if (data->state.held_keys == 0 && data->state.is_active && !data->state.locked) {
                 LOG_DBG("Hold key released, deactivating layer");
                 k_work_cancel_delayable(disable_work);
                 update_layer_state(&data->state, false);
@@ -218,7 +229,7 @@ static int handle_position_state_changed(const struct device *dev, const zmk_eve
     } else if (!ev->state) {
         /* Releasing a click: leave the layer shortly unless the pointer moves or
          * the click is pressed again (double click) before then. */
-        if (data->state.is_active) {
+        if (data->state.is_active && !data->state.locked) {
             k_work_reschedule(disable_work, K_MSEC(cfg->exit_after_release_ms));
         }
     } else if (data->state.is_active && is_exit_position) {
@@ -226,7 +237,9 @@ static int handle_position_state_changed(const struct device *dev, const zmk_eve
         k_work_cancel_delayable(disable_work);
     } else if (data->state.is_active && cfg->excluded_positions && cfg->num_positions > 0) {
         if (!position_in_list(cfg->excluded_positions, cfg->num_positions, ev->position)) {
-            if (data->state.held_keys > 0) {
+            if (data->state.locked) {
+                LOG_DBG("Position not excluded, but locked, keeping layer");
+            } else if (data->state.held_keys > 0) {
                 LOG_DBG("Position not excluded, but hold key pressed, keeping layer");
             } else {
                 LOG_DBG("Position not excluded, deactivating layer");
@@ -350,7 +363,7 @@ static int delay_temp_layer_handle_event(const struct device *dev, struct input_
         k_work_submit(&layer_action_work);
     }
 
-    if (param2 > 0) {
+    if (param2 > 0 && !data->state.locked) {
         k_work_reschedule(&layer_disable_works[param1], K_MSEC(param2));
     }
 
@@ -367,6 +380,41 @@ static int delay_temp_layer_init(const struct device *dev) {
         k_work_init_delayable(&layer_disable_works[i], layer_disable_callback);
     }
 
+    return 0;
+}
+
+/* Lock API, used by the zmk,behavior-delay-temp-layer-lock behavior */
+int zip_delay_temp_layer_set_lock(uint8_t layer, bool lock) {
+    if (layer >= MAX_LAYERS) {
+        return -EINVAL;
+    }
+
+    const struct device *dev = DEVICE_DT_INST_GET(0);
+    struct delay_temp_layer_data *data = (struct delay_temp_layer_data *)dev->data;
+
+    int ret = k_mutex_lock(&data->lock, K_FOREVER);
+    if (ret < 0) {
+        return ret;
+    }
+
+    k_work_cancel_delayable(&layer_disable_works[data->state.toggle_layer]);
+
+    if (lock) {
+        /* Turn the layer (back) on as well: the key that locks may have just
+         * been released as a hold key, which takes the layer down first. */
+        data->state.toggle_layer = layer;
+        update_layer_state(&data->state, true);
+        data->state.locked = true;
+        LOG_DBG("Layer %d locked", layer);
+    } else {
+        data->state.locked = false;
+        if (data->state.is_active) {
+            update_layer_state(&data->state, false);
+        }
+        LOG_DBG("Layer %d unlocked", layer);
+    }
+
+    k_mutex_unlock(&data->lock);
     return 0;
 }
 
