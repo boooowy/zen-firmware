@@ -94,6 +94,15 @@
             layers = <0 7 8 9>;
         };
 
+        // 左の l2 キー (43) と右の親指キー (45) を同時に押している間だけレイヤー3。
+        // 片方ずつ押すと押す順で結果が変わるため、同時押しで直接入れるようにする
+        layer-3 {
+            bindings = <&mo 3>;
+            key-positions = <43 45>;
+            timeout-ms = <50>;
+            layers = <0 7 8 9>;
+        };
+
         under-score {
             bindings = <&kp UNDERSCORE>;
             key-positions = <34 35>;
