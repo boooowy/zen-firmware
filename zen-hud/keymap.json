@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_commit": "98ee2bfc8c27f789d27e12fd42eaf016f371ec39",
+  "source_commit": "a4ad860e59b0d604fba774854fd0edd3e1ce2c38",
   "keyboard": "ZEN",
   "geometry": [
     {
@@ -4432,6 +4432,24 @@
       "timeout_ms": 30,
       "require_prior_idle_ms": 0,
       "key": "BACKSPACE"
+    },
+    {
+      "name": "layer-3",
+      "binding": "&mo 3",
+      "output": null,
+      "positions": [
+        43,
+        45
+      ],
+      "layers": [
+        0,
+        7,
+        8,
+        9
+      ],
+      "timeout_ms": 50,
+      "require_prior_idle_ms": 0,
+      "key": "3"
     },
     {
       "name": "under-score",
