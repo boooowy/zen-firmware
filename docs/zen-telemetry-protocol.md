@@ -137,13 +137,14 @@ Emitted only when the mask changes.
 ## `snapshot` — 20 bytes
 
 The authoritative full state. Sent when a host subscribes, when device status
-changes (battery, endpoint, split connection), and after any dropped or failed
-frame. It is never sent periodically — that would cost battery for nothing.
+changes (battery, endpoint, split connection, auto-mouse lock), and after any
+dropped or failed frame. It is never sent periodically — that would cost battery for nothing.
 A host may also read it at any time.
 
 ```
 byte  0      proto_ver
 byte  1      flags        bit0 = split peripheral connected
+                          bit1 = auto-mouse layer locked
 byte  2..5   layer_bitset uint32
 byte  6..12  pressed_positions  bitset, 7 bytes, position N = byte N/8 bit N%8
 byte  13     modifiers

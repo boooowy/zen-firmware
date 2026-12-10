@@ -5,6 +5,11 @@ description: |
   zmk,input-processor-delay-temp-layer processor. While locked, the layer stays
   on until it is unlocked or turned off some other way.
 
+  Parameter 2 toggles the lock, but only on a double tap: two presses within
+  double-tap-ms. A single tap changes nothing, so brushing the key by accident
+  neither locks nor unlocks. After the first tap the layer is kept on for
+  double-tap-ms, so that the second tap still reaches this binding.
+
 compatible: "zmk,behavior-delay-temp-layer-lock"
 
 include: one_param.yaml
@@ -14,3 +19,10 @@ properties:
     type: int
     required: true
     description: Layer index the processor turns on (its first parameter).
+  double-tap-ms:
+    type: int
+    default: 350
+    description: |
+      Longest time between the two taps of a double tap (parameter 2), measured
+      from one invocation of the binding to the next. Under a hold-tap that is
+      from release to release.

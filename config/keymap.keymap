@@ -15,14 +15,14 @@
             bindings = <&mo>, <&kp>;
         };
 
-        // マウスレイヤー(1)の固定と解除。1 で固定、0 で解除する
+        // マウスレイヤー(1)の固定と解除。1 で固定、0 で解除、2 は 2 度押しで固定と解除を切り替える
         ml_lock: ml_lock {
             compatible = "zmk,behavior-delay-temp-layer-lock";
             #binding-cells = <1>;
             layer = <1>;
         };
 
-        // 短く押すとマウスレイヤーを固定、長押しでレイヤー 4
+        // 2 度押しでマウスレイヤーの固定と解除を切り替える (1 度だけでは何もしない)。長押しでレイヤー 4
         ml_ht: ml_ht {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
@@ -116,7 +116,7 @@
 
         layer_1 {
             bindings = <
-&ml_tab  &trans  &trans  &trans  &trans    &trans    &trans                &mkp LCLK  &ml_ht 4 1  &mkp RCLK  &trans                 &trans
+&ml_tab  &trans  &trans  &trans  &trans    &trans    &trans                &mkp LCLK  &ml_ht 4 2  &mkp RCLK  &trans                 &trans
 &trans   &trans  &trans  &mo 4   &mkp MB1  &mkp MB2  &kp RG(LEFT_BRACKET)  &mkp MB1   &mkp MB3  &mkp MB2   &kp RG(RIGHT_BRACKET)  &trans
 &trans   &trans  &trans  &trans  &trans    &trans    &trans                &trans     &trans    &trans     &trans                 &trans  &trans  &trans
 &trans   &trans  &trans  &trans  &trans    &trans    &mo 1                 &trans     &trans    &trans     &trans                 &trans
