@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_commit": "98ee2bfc8c27f789d27e12fd42eaf016f371ec39",
+  "source_commit": "5ec8ef1cd70fb9fbe94978b951127ea0b5b7ddb6",
   "keyboard": "ZEN",
   "geometry": [
     {
@@ -830,10 +830,10 @@
           "action": "mkp"
         },
         {
-          "tap": "&ml_lock 1",
+          "tap": "&ml_lock 2",
           "hold": "4",
           "type": null,
-          "binding": "&ml_ht 4 1",
+          "binding": "&ml_ht 4 2",
           "action": "ml_ht"
         },
         {
