@@ -45,6 +45,10 @@
 
 #include "zen_telemetry.h"
 
+#if IS_ENABLED(CONFIG_ZMK_INPUT_PROCESSOR_DELAY_TEMP_LAYER)
+#include "zen/delay_temp_layer.h"
+#endif
+
 LOG_MODULE_REGISTER(zen_telemetry, CONFIG_ZEN_TELEMETRY_LOG_LEVEL);
 
 /* ------------------------------------------------------------------ state */
@@ -153,6 +157,11 @@ void zen_telemetry_fill_snapshot(uint8_t *out) {
 
     out[0] = ZEN_TM_PROTO_VER;
     out[1] = peripheral_connected ? ZEN_TM_SNAP_FLAG_PERIPHERAL_CONNECTED : 0;
+#if IS_ENABLED(CONFIG_ZMK_INPUT_PROCESSOR_DELAY_TEMP_LAYER)
+    if (zip_delay_temp_layer_is_locked()) {
+        out[1] |= ZEN_TM_SNAP_FLAG_MOUSE_LOCKED;
+    }
+#endif
     sys_put_le32((uint32_t)zmk_keymap_layer_state(), &out[2]);
 
     k_spinlock_key_t key = k_spin_lock(&zen_tm_lock);

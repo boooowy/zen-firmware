@@ -14,6 +14,7 @@
 
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
+#include <zephyr/sys/atomic.h>
 #include <zephyr/input/input.h>
 #include <drivers/input_processor.h>
 #include <zephyr/logging/log.h>
@@ -24,6 +25,10 @@
 #include <zmk/events/layer_state_changed.h>
 
 #include "zen/delay_temp_layer.h"
+
+#if IS_ENABLED(CONFIG_ZEN_TELEMETRY)
+#include "zen_telemetry.h"
+#endif
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -56,6 +61,9 @@ struct delay_temp_layer_state {
      * layer being turned off by something else) takes the layer down: no
      * timeout, click release, hold-key release or other key press does. */
     bool locked;
+    /* Set by zip_delay_temp_layer_keep(). Until then a hold-key release leaves
+     * the layer on and lets the timeout take it down instead. */
+    int64_t keep_until_ms;
     int64_t last_tapped_timestamp;
     /* Current movement burst */
     int64_t burst_start_ms;
@@ -108,6 +116,24 @@ static void update_layer_state(struct delay_temp_layer_state *state, bool activa
         zmk_keymap_layer_deactivate(state->toggle_layer);
         LOG_DBG("Layer %d deactivated", state->toggle_layer);
     }
+}
+
+/* Mirror of state.locked for readers on other threads (telemetry). */
+static atomic_t locked_flag;
+
+static void set_locked(struct delay_temp_layer_state *state, bool locked) {
+    if (state->locked == locked) {
+        return;
+    }
+
+    state->locked = locked;
+    atomic_set(&locked_flag, locked ? 1 : 0);
+
+#if IS_ENABLED(CONFIG_ZEN_TELEMETRY)
+    /* Locking a layer that is already on changes no layer, so no layer event
+     * would tell the host. The lock rides in the snapshot instead. */
+    zen_telemetry_request_snapshot();
+#endif
 }
 
 struct layer_state_action {
@@ -173,7 +199,7 @@ static int handle_layer_state_changed(const struct device *dev, const zmk_event_
         data->state.is_active = false;
         /* Leaving the layer some other way (e.g. releasing a &mo 1) ends a lock
          * too, so a lock never outlives the layer it was holding on. */
-        data->state.locked = false;
+        set_locked(&data->state, false);
         k_work_cancel_delayable(&layer_disable_works[data->state.toggle_layer]);
     }
     ret = k_mutex_unlock(&data->lock);
@@ -221,9 +247,18 @@ static int handle_position_state_changed(const struct device *dev, const zmk_eve
                 data->state.held_keys--;
             }
             if (data->state.held_keys == 0 && data->state.is_active && !data->state.locked) {
-                LOG_DBG("Hold key released, deactivating layer");
-                k_work_cancel_delayable(disable_work);
-                update_layer_state(&data->state, false);
+                const int64_t keep_ms = data->state.keep_until_ms - k_uptime_get();
+                if (keep_ms > 0) {
+                    /* Whether this listener or the key's own binding sees the
+                     * release first is a matter of link order. If the binding
+                     * went first and asked to keep the layer, honour that. */
+                    LOG_DBG("Hold key released, keeping layer for %d ms", (int)keep_ms);
+                    k_work_reschedule(disable_work, K_MSEC(keep_ms));
+                } else {
+                    LOG_DBG("Hold key released, deactivating layer");
+                    k_work_cancel_delayable(disable_work);
+                    update_layer_state(&data->state, false);
+                }
             }
         }
     } else if (!ev->state) {
@@ -404,14 +439,41 @@ int zip_delay_temp_layer_set_lock(uint8_t layer, bool lock) {
          * been released as a hold key, which takes the layer down first. */
         data->state.toggle_layer = layer;
         update_layer_state(&data->state, true);
-        data->state.locked = true;
+        set_locked(&data->state, true);
         LOG_DBG("Layer %d locked", layer);
     } else {
-        data->state.locked = false;
+        set_locked(&data->state, false);
         if (data->state.is_active) {
             update_layer_state(&data->state, false);
         }
         LOG_DBG("Layer %d unlocked", layer);
+    }
+
+    k_mutex_unlock(&data->lock);
+    return 0;
+}
+
+bool zip_delay_temp_layer_is_locked(void) { return atomic_get(&locked_flag) != 0; }
+
+int zip_delay_temp_layer_keep(uint8_t layer, uint16_t ms) {
+    if (layer >= MAX_LAYERS) {
+        return -EINVAL;
+    }
+
+    const struct device *dev = DEVICE_DT_INST_GET(0);
+    struct delay_temp_layer_data *data = (struct delay_temp_layer_data *)dev->data;
+
+    int ret = k_mutex_lock(&data->lock, K_FOREVER);
+    if (ret < 0) {
+        return ret;
+    }
+
+    if (!data->state.locked) {
+        data->state.toggle_layer = layer;
+        update_layer_state(&data->state, true);
+        data->state.keep_until_ms = k_uptime_get() + ms;
+        k_work_reschedule(&layer_disable_works[layer], K_MSEC(ms));
+        LOG_DBG("Layer %d kept for %d ms", layer, ms);
     }
 
     k_mutex_unlock(&data->lock);

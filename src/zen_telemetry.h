@@ -55,6 +55,7 @@
 
 /* Snapshot flags byte */
 #define ZEN_TM_SNAP_FLAG_PERIPHERAL_CONNECTED BIT(0)
+#define ZEN_TM_SNAP_FLAG_MOUSE_LOCKED BIT(1)
 
 /* Snapshot endpoint byte: low nibble transport, high nibble BLE profile index. */
 #define ZEN_TM_ENDPOINT_USB 0x00
